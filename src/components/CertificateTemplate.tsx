@@ -117,39 +117,6 @@ export const CertificateTemplate: React.FC<CertificateTemplateProps> = ({
     window.open(linkedinUrl, '_blank');
   };
 
-  // Helper date formatting
-  const formatDate = (dateStr?: string) => {
-    if (!dateStr) return '';
-    try {
-      const d = new Date(dateStr);
-      if (isNaN(d.getTime())) return dateStr;
-      return d.toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' });
-    } catch {
-      return dateStr;
-    }
-  };
-
-  const issueDateFormatted = formatDate(certificate.issueDate) || 'November 01, 2026';
-
-  const calcStartDate = () => {
-    if (certificate.startDate) return formatDate(certificate.startDate);
-    const end = new Date(certificate.completionDate || certificate.issueDate || Date.now());
-    const start = new Date(end.getTime() - 45 * 24 * 60 * 60 * 1000);
-    return start.toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' });
-  };
-
-  const calcEndDate = () => {
-    if (certificate.endDate) return formatDate(certificate.endDate);
-    return formatDate(certificate.completionDate || certificate.issueDate) || 'November 01, 2026';
-  };
-
-  const studentName = certificate.studentName || 'Student Name';
-  const collegeName = certificate.collegeName || 'Indian Institute of Technology';
-  const orgName = settings.orgName || 'HAIFOS INNOVATIVE FORUM';
-  const role = certificate.role || (certificate.courseName.toLowerCase().includes('intern') ? certificate.courseName : `${certificate.courseName} Intern`);
-  const startDate = calcStartDate();
-  const endDate = calcEndDate();
-
   return (
     <div className="flex flex-col items-center w-full">
       {/* Actions Toolbar */}
@@ -214,20 +181,107 @@ export const CertificateTemplate: React.FC<CertificateTemplateProps> = ({
 
       {/* FORMAL LETTERHEAD CERTIFICATE CANVAS (A4 Portrait Format) */}
       <div className="w-full overflow-x-auto flex justify-center pb-8">
-        <div
-          id="certificate-to-print"
+        <CertificateDocument
           ref={certRef}
-          className="relative bg-white text-gray-900 shadow-2xl overflow-hidden print:shadow-none font-sans"
-          style={{
-            width: '820px',
-            minWidth: '820px',
-            minHeight: '1160px',
-            boxSizing: 'border-box',
-            padding: '48px 56px 36px 56px',
-            position: 'relative',
-            border: '1px solid #e2e8f0',
-          }}
-        >
+          certificate={certificate}
+          settings={settings}
+          qrCodeUrl={qrCodeUrl}
+        />
+      </div>
+    </div>
+  );
+};
+
+export interface CertificateDocumentProps {
+  certificate: Certificate;
+  settings: SystemSettings;
+  qrCodeUrl: string;
+  id?: string;
+}
+
+/**
+ * Reusable pure A4 portrait Certificate Letterhead canvas.
+ * Shared between single preview/download and bulk CSV PDF export
+ * so generated certificates are always pixel-identical.
+ */
+export const CertificateDocument = React.forwardRef<HTMLDivElement, CertificateDocumentProps>(
+  ({ certificate, settings, qrCodeUrl, id = 'certificate-to-print' }, ref) => {
+    // Helper date formatting (avoids UTC day-shift for YYYY-MM-DD strings)
+    const formatDate = (dateStr?: string) => {
+      if (!dateStr) return '';
+      try {
+        const isoMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr.trim());
+        const d = isoMatch
+          ? new Date(Number(isoMatch[1]), Number(isoMatch[2]) - 1, Number(isoMatch[3]))
+          : new Date(dateStr);
+        if (isNaN(d.getTime())) return dateStr;
+        return d.toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' });
+      } catch {
+        return dateStr;
+      }
+    };
+
+    const issueDateFormatted = formatDate(certificate.issueDate) || 'November 01, 2026';
+
+    const calcStartDate = () => {
+      if (certificate.startDate) return formatDate(certificate.startDate);
+      const end = new Date(certificate.completionDate || certificate.issueDate || Date.now());
+      const start = new Date(end.getTime() - 45 * 24 * 60 * 60 * 1000);
+      return start.toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' });
+    };
+
+    const calcEndDate = () => {
+      if (certificate.endDate) return formatDate(certificate.endDate);
+      return formatDate(certificate.completionDate || certificate.issueDate) || 'November 01, 2026';
+    };
+
+    const studentName = certificate.studentName || 'Student Name';
+    const collegeName = certificate.collegeName || 'N/A';
+    const yearOfStudy = certificate.yearOfStudy?.trim() || '';
+    const academicCourse = certificate.academicCourse?.trim() || '';
+    const yearAndCourse = [yearOfStudy, academicCourse].filter(Boolean).join(', ') || 'N/A';
+    const collegeRollNumber = certificate.collegeRollNumber?.trim() || 'N/A';
+    const registrationNumber = certificate.enrollmentNumber?.trim() || 'N/A';
+    const orgName = settings.orgName || 'HAIFOS INNOVATIVE FORUM';
+    const internshipTitle =
+      certificate.role?.trim() ||
+      (certificate.courseName.toLowerCase().includes('intern')
+        ? certificate.courseName
+        : `${certificate.courseName} Intern`);
+    const startDate = calcStartDate();
+    const endDate = calcEndDate();
+
+    const academicPhrase = (() => {
+      if (yearOfStudy && academicCourse) {
+        return `a ${yearOfStudy} student pursuing ${academicCourse} at ${collegeName}`;
+      }
+      if (academicCourse) {
+        return `a student pursuing ${academicCourse} at ${collegeName}`;
+      }
+      if (yearOfStudy) {
+        return `a ${yearOfStudy} student of ${collegeName}`;
+      }
+      return `a student of ${collegeName}`;
+    })();
+
+    const rollClause = collegeRollNumber !== 'N/A' ? ` (College Roll Number: ${collegeRollNumber})` : '';
+    const regClause = registrationNumber !== 'N/A' ? `, bearing Registration Number (Internship ID) ${registrationNumber},` : '';
+
+    return (
+      <div
+        id={id}
+        ref={ref}
+        className="relative bg-white text-gray-900 shadow-2xl overflow-hidden print:shadow-none font-sans"
+        style={{
+          width: '820px',
+          minWidth: '820px',
+          minHeight: '1160px',
+          boxSizing: 'border-box',
+          padding: '48px 56px 36px 56px',
+          position: 'relative',
+          border: '1px solid #e2e8f0',
+        }}
+      >
           {/* Subtle Watermark in background */}
           <div className="absolute inset-0 flex items-center justify-center opacity-[0.03] pointer-events-none select-none z-0">
             <img 
@@ -331,7 +385,7 @@ export const CertificateTemplate: React.FC<CertificateTemplateProps> = ({
             {/* ======================================================== */}
             {/* FORMAL LETTER CONTENT */}
             {/* ======================================================== */}
-            <div className="py-5 space-y-6">
+            <div className="py-4 space-y-5">
               
               {/* Formal Document Title & Centered Salutation */}
               <div className="text-center pt-1 pb-1 space-y-2.5">
@@ -343,23 +397,67 @@ export const CertificateTemplate: React.FC<CertificateTemplateProps> = ({
                 </p>
               </div>
 
+              {/* Structured Intern & Program Details Summary */}
+              <div className="border border-slate-200 rounded-lg overflow-hidden bg-slate-50/50">
+                <div className="grid grid-cols-2 divide-x divide-slate-200 border-b border-slate-200">
+                  <div className="px-4 py-2.5 flex flex-col">
+                    <span className="text-[10px] uppercase tracking-wider text-slate-500">Student Name</span>
+                    <span className="text-[13px] text-slate-900 font-normal mt-0.5">{studentName}</span>
+                  </div>
+                  <div className="px-4 py-2.5 flex flex-col">
+                    <span className="text-[10px] uppercase tracking-wider text-slate-500">Registration No. (Internship ID)</span>
+                    <span className="text-[13px] text-slate-900 font-mono font-normal mt-0.5">{registrationNumber}</span>
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 divide-x divide-slate-200 border-b border-slate-200">
+                  <div className="px-4 py-2.5 flex flex-col">
+                    <span className="text-[10px] uppercase tracking-wider text-slate-500">College / Institution</span>
+                    <span className="text-[13px] text-slate-900 font-normal mt-0.5">{collegeName}</span>
+                  </div>
+                  <div className="px-4 py-2.5 flex flex-col">
+                    <span className="text-[10px] uppercase tracking-wider text-slate-500">College Roll Number</span>
+                    <span className="text-[13px] text-slate-900 font-mono font-normal mt-0.5">{collegeRollNumber}</span>
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 divide-x divide-slate-200 border-b border-slate-200">
+                  <div className="px-4 py-2.5 flex flex-col">
+                    <span className="text-[10px] uppercase tracking-wider text-slate-500">Year of Study &amp; Course</span>
+                    <span className="text-[13px] text-slate-900 font-normal mt-0.5">{yearAndCourse}</span>
+                  </div>
+                  <div className="px-4 py-2.5 flex flex-col">
+                    <span className="text-[10px] uppercase tracking-wider text-slate-500">Internship Title</span>
+                    <span className="text-[13px] text-slate-900 font-normal mt-0.5">{internshipTitle}</span>
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 divide-x divide-slate-200">
+                  <div className="px-4 py-2.5 flex flex-col">
+                    <span className="text-[10px] uppercase tracking-wider text-slate-500">Start Date</span>
+                    <span className="text-[13px] text-slate-900 font-normal mt-0.5">{startDate}</span>
+                  </div>
+                  <div className="px-4 py-2.5 flex flex-col">
+                    <span className="text-[10px] uppercase tracking-wider text-slate-500">End Date</span>
+                    <span className="text-[13px] text-slate-900 font-normal mt-0.5">{endDate}</span>
+                  </div>
+                </div>
+              </div>
+
               {/* Paragraph 1 - Clean Uniform Typography (Normal Text) */}
-              <p className="text-[14px] text-slate-800 leading-[2.1] text-justify font-normal">
-                This letter serves to formally certify that {studentName}, a student of {collegeName}, has successfully completed a professional internship with {orgName} in the role of {role}. {studentName} has been an intern with us from {startDate} to {endDate}.
+              <p className="text-[13.5px] text-slate-800 leading-[1.95] text-justify font-normal">
+                This letter serves to formally certify that {studentName}, {academicPhrase}{rollClause}{regClause} has successfully completed a professional internship with {orgName} under the title of {internshipTitle}. {studentName} has been an intern with us from {startDate} to {endDate}.
               </p>
 
               {/* Paragraph 2 - Clean Uniform Typography (Normal Text) */}
-              <p className="text-[14px] text-slate-800 leading-[2.1] text-justify font-normal">
+              <p className="text-[13.5px] text-slate-800 leading-[1.95] text-justify font-normal">
                 During this tenure with our organization, {studentName} displayed a commendable level of dedication and professionalism. They were actively involved in the tasks and responsibilities assigned, demonstrating a strong willingness to learn.
               </p>
 
               {/* Paragraph 3 - Clean Uniform Typography (Normal Text) */}
-              <p className="text-[14px] text-slate-800 leading-[2.1] text-justify font-normal">
+              <p className="text-[13.5px] text-slate-800 leading-[1.95] text-justify font-normal">
                 We are pleased to state that all assigned work was performed satisfactorily. We wish {studentName} all the very best in future academic endeavors and professional pursuits.
               </p>
 
               {/* Valediction */}
-              <div className="pt-3">
+              <div className="pt-2">
                 <p className="text-sm text-slate-800 font-medium">Sincerely,</p>
                 <p className="text-xs uppercase font-bold tracking-wider text-[#1a5487] mt-0.5">
                   For {orgName}
@@ -481,7 +579,8 @@ export const CertificateTemplate: React.FC<CertificateTemplateProps> = ({
 
           </div>
         </div>
-      </div>
-    </div>
-  );
-};
+    );
+  }
+);
+
+CertificateDocument.displayName = 'CertificateDocument';

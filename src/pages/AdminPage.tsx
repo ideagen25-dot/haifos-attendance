@@ -41,6 +41,7 @@ import { storage } from '../services/storage';
 import { openDirectEmailClient, getVerificationUrl } from '../services/emailService';
 import { EmailPreviewModal } from '../components/EmailPreviewModal';
 import { CertificateTemplate } from '../components/CertificateTemplate';
+import { BulkCertImportModal } from '../components/BulkCertImportModal';
 
 interface AdminPageProps {
   settings: SystemSettings;
@@ -142,6 +143,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ settings, onUpdateSettings
   // Modal States
   const [isAddStudentOpen, setIsAddStudentOpen] = useState<boolean>(false);
   const [isIssueCertOpen, setIsIssueCertOpen] = useState<boolean>(false);
+  const [isBulkCsvOpen, setIsBulkCsvOpen] = useState<boolean>(false);
   const [previewCert, setPreviewCert] = useState<Certificate | null>(null);
   const [emailPreviewCert, setEmailPreviewCert] = useState<Certificate | null>(null);
 
@@ -154,6 +156,9 @@ export const AdminPage: React.FC<AdminPageProps> = ({ settings, onUpdateSettings
     firstName: '',
     lastName: '',
     collegeName: '',
+    yearOfStudy: '',
+    academicCourse: '',
+    collegeRollNumber: '',
     role: 'Web Development Intern',
     startDate: '',
     endDate: '',
@@ -170,7 +175,11 @@ export const AdminPage: React.FC<AdminPageProps> = ({ settings, onUpdateSettings
   const [issueCertForm, setIssueCertForm] = useState({
     studentId: '',
     courseId: '',
+    enrollmentNumber: '', // Registration Number (Internship ID)
     collegeName: '',
+    yearOfStudy: '',
+    academicCourse: '',
+    collegeRollNumber: '',
     role: '',
     startDate: '',
     endDate: '',
@@ -545,6 +554,9 @@ export const AdminPage: React.FC<AdminPageProps> = ({ settings, onUpdateSettings
       firstName: newStudentForm.firstName,
       lastName: newStudentForm.lastName,
       collegeName: newStudentForm.collegeName.trim() || undefined,
+      yearOfStudy: newStudentForm.yearOfStudy.trim() || undefined,
+      academicCourse: newStudentForm.academicCourse.trim() || undefined,
+      collegeRollNumber: newStudentForm.collegeRollNumber.trim() || undefined,
       role: newStudentForm.role.trim() || undefined,
       startDate: newStudentForm.startDate || undefined,
       endDate: newStudentForm.endDate || undefined,
@@ -563,7 +575,11 @@ export const AdminPage: React.FC<AdminPageProps> = ({ settings, onUpdateSettings
       storage.issueCertificate({
         studentId: created.id,
         courseId: created.courseId,
+        enrollmentNumber: created.enrollmentNumber,
         collegeName: created.collegeName,
+        yearOfStudy: created.yearOfStudy,
+        academicCourse: created.academicCourse,
+        collegeRollNumber: created.collegeRollNumber,
         role: created.role,
         startDate: created.startDate,
         endDate: created.endDate,
@@ -584,6 +600,9 @@ export const AdminPage: React.FC<AdminPageProps> = ({ settings, onUpdateSettings
       firstName: '',
       lastName: '',
       collegeName: '',
+      yearOfStudy: '',
+      academicCourse: '',
+      collegeRollNumber: '',
       role: 'Web Development Intern',
       startDate: '',
       endDate: '',
@@ -650,7 +669,11 @@ export const AdminPage: React.FC<AdminPageProps> = ({ settings, onUpdateSettings
       setIssueCertForm({
         studentId: s.id,
         courseId: s.courseId,
+        enrollmentNumber: s.enrollmentNumber || '',
         collegeName: s.collegeName || '',
+        yearOfStudy: s.yearOfStudy || '',
+        academicCourse: s.academicCourse || '',
+        collegeRollNumber: s.collegeRollNumber || '',
         role: s.role || (s.courseName.toLowerCase().includes('intern') ? s.courseName : `${s.courseName} Intern`),
         startDate: s.startDate || '',
         endDate: s.endDate || s.createdAt?.split('T')[0] || new Date().toISOString().split('T')[0],
@@ -671,7 +694,11 @@ export const AdminPage: React.FC<AdminPageProps> = ({ settings, onUpdateSettings
       const newCert = storage.issueCertificate({
         studentId: issueCertForm.studentId,
         courseId: issueCertForm.courseId,
+        enrollmentNumber: issueCertForm.enrollmentNumber.trim() || undefined,
         collegeName: issueCertForm.collegeName.trim() || undefined,
+        yearOfStudy: issueCertForm.yearOfStudy.trim() || undefined,
+        academicCourse: issueCertForm.academicCourse.trim() || undefined,
+        collegeRollNumber: issueCertForm.collegeRollNumber.trim() || undefined,
         role: issueCertForm.role.trim() || undefined,
         startDate: issueCertForm.startDate || undefined,
         endDate: issueCertForm.endDate || undefined,
@@ -783,6 +810,8 @@ export const AdminPage: React.FC<AdminPageProps> = ({ settings, onUpdateSettings
     const matchesSearch =
       s.fullName.toLowerCase().includes(searchStudentText.toLowerCase()) ||
       s.enrollmentNumber.toLowerCase().includes(searchStudentText.toLowerCase()) ||
+      (s.collegeRollNumber || '').toLowerCase().includes(searchStudentText.toLowerCase()) ||
+      (s.collegeName || '').toLowerCase().includes(searchStudentText.toLowerCase()) ||
       s.email.toLowerCase().includes(searchStudentText.toLowerCase());
 
     const matchesCourse = filterCourse === 'all' || s.courseId === filterCourse;
@@ -1483,16 +1512,26 @@ CREATE POLICY "Allow delete on admin_profiles" ON public.admin_profiles FOR DELE
             </div>
 
             {/* Add Student Button */}
-            <button
-              onClick={() => {
-                setNewStudentForm(prev => ({ ...prev, courseId: courses[0]?.id || '' }));
-                setIsAddStudentOpen(true);
-              }}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-bold uppercase tracking-wider shadow-sm transition-all"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Add Student Profile</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                onClick={() => setIsBulkCsvOpen(true)}
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-white hover:bg-brand-50 text-brand-700 border border-brand-200 rounded-xl text-xs font-bold uppercase tracking-wider shadow-sm transition-all"
+              >
+                <Upload className="w-4 h-4" />
+                <span>Bulk CSV Import</span>
+              </button>
+
+              <button
+                onClick={() => {
+                  setNewStudentForm(prev => ({ ...prev, courseId: courses[0]?.id || '' }));
+                  setIsAddStudentOpen(true);
+                }}
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-bold uppercase tracking-wider shadow-sm transition-all"
+              >
+                <Plus className="w-4 h-4" />
+                <span>Add Student Profile</span>
+              </button>
+            </div>
 
           </div>
 
@@ -1502,9 +1541,9 @@ CREATE POLICY "Allow delete on admin_profiles" ON public.admin_profiles FOR DELE
               <table className="w-full text-left text-xs text-gray-600">
                 <thead className="bg-gray-50 text-[11px] uppercase tracking-wider text-gray-500 font-bold border-b border-gray-200">
                   <tr>
-                    <th className="px-6 py-4">Enrollment ID</th>
+                    <th className="px-6 py-4">Reg No. (Intern ID)</th>
                     <th className="px-6 py-4">Student Name</th>
-                    <th className="px-6 py-4">Course Program</th>
+                    <th className="px-6 py-4">College &amp; Internship</th>
                     <th className="px-6 py-4">Certificate ID</th>
                     <th className="px-6 py-4">Date of Birth</th>
                     <th className="px-6 py-4">Contact Email</th>
@@ -1533,7 +1572,9 @@ CREATE POLICY "Allow delete on admin_profiles" ON public.admin_profiles FOR DELE
                           <td className="px-6 py-4 text-gray-700 font-medium">
                             <span className="block">{s.courseName}</span>
                             <span className="text-[10px] text-gray-400">
-                              {s.collegeName ? `${s.collegeName} • ` : ''}{s.batch}
+                              {s.collegeName ? `${s.collegeName}` : s.batch}
+                              {s.yearOfStudy || s.academicCourse ? ` • ${[s.yearOfStudy, s.academicCourse].filter(Boolean).join(', ')}` : ''}
+                              {s.collegeRollNumber ? ` • Roll: ${s.collegeRollNumber}` : ''}
                             </span>
                             {s.role && <span className="block text-[10px] text-brand-700 font-semibold">{s.role}</span>}
                           </td>
@@ -1677,13 +1718,23 @@ CREATE POLICY "Allow delete on admin_profiles" ON public.admin_profiles FOR DELE
               </p>
             </div>
 
-            <button
-              onClick={() => handleOpenIssueModal()}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-bold uppercase tracking-wider shadow-sm transition-all"
-            >
-              <Award className="w-4 h-4" />
-              <span>Generate &amp; Approve New Certificate</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                onClick={() => setIsBulkCsvOpen(true)}
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-white hover:bg-brand-50 text-brand-700 border border-brand-200 rounded-xl text-xs font-bold uppercase tracking-wider shadow-sm transition-all"
+              >
+                <Upload className="w-4 h-4" />
+                <span>Bulk CSV &rarr; Single PDF</span>
+              </button>
+
+              <button
+                onClick={() => handleOpenIssueModal()}
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-bold uppercase tracking-wider shadow-sm transition-all"
+              >
+                <Award className="w-4 h-4" />
+                <span>Generate &amp; Approve New Certificate</span>
+              </button>
+            </div>
           </div>
 
           {/* Certificates Table */}
@@ -1731,8 +1782,14 @@ CREATE POLICY "Allow delete on admin_profiles" ON public.admin_profiles FOR DELE
                         <td className="px-6 py-4 whitespace-nowrap">
                           <div className="font-bold text-gray-900">{cert.studentName}</div>
                           <div className="text-[10px] text-gray-400 font-mono">
-                            {cert.collegeName ? `${cert.collegeName} • ` : ''}No: {cert.enrollmentNumber} &bull; {cert.studentEmail}
+                            {cert.collegeName ? `${cert.collegeName} • ` : ''}Reg/Intern ID: {cert.enrollmentNumber}
+                            {cert.collegeRollNumber ? ` • Roll: ${cert.collegeRollNumber}` : ''}
                           </div>
+                          {(cert.yearOfStudy || cert.academicCourse) && (
+                            <div className="text-[10px] text-gray-500">
+                              {[cert.yearOfStudy, cert.academicCourse].filter(Boolean).join(', ')}
+                            </div>
+                          )}
                         </td>
                         <td className="px-6 py-4 text-gray-800 font-medium">
                           <div>{cert.courseName}</div>
@@ -2709,7 +2766,7 @@ CREATE POLICY "Allow delete on admin_profiles" ON public.admin_profiles FOR DELE
 
                 <div>
                   <label className="block text-[11px] font-bold text-gray-700 uppercase mb-1">
-                    Enrollment No (Optional)
+                    Registration No. (Internship ID)
                   </label>
                   <input
                     type="text"
@@ -2754,10 +2811,11 @@ CREATE POLICY "Allow delete on admin_profiles" ON public.admin_profiles FOR DELE
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-bold text-gray-700 uppercase mb-1">
-                    College / University Name
+                    College / University Name <span className="text-red-500">*</span>
                   </label>
                   <input
                     type="text"
+                    required
                     placeholder="e.g. National Institute of Technology, Patna"
                     value={newStudentForm.collegeName}
                     onChange={(e) => setNewStudentForm({ ...newStudentForm, collegeName: e.target.value })}
@@ -2767,14 +2825,15 @@ CREATE POLICY "Allow delete on admin_profiles" ON public.admin_profiles FOR DELE
 
                 <div>
                   <label className="block text-[11px] font-bold text-gray-700 uppercase mb-1">
-                    Internship Role
+                    College Roll Number <span className="text-red-500">*</span>
                   </label>
                   <input
                     type="text"
-                    placeholder="e.g. Web Development Intern"
-                    value={newStudentForm.role}
-                    onChange={(e) => setNewStudentForm({ ...newStudentForm, role: e.target.value })}
-                    className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2.5 text-xs text-gray-900 focus:ring-2 focus:ring-brand-500"
+                    required
+                    placeholder="e.g. 2306045"
+                    value={newStudentForm.collegeRollNumber}
+                    onChange={(e) => setNewStudentForm({ ...newStudentForm, collegeRollNumber: e.target.value })}
+                    className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2.5 text-xs text-gray-900 font-mono focus:ring-2 focus:ring-brand-500"
                   />
                 </div>
               </div>
@@ -2782,10 +2841,55 @@ CREATE POLICY "Allow delete on admin_profiles" ON public.admin_profiles FOR DELE
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-bold text-gray-700 uppercase mb-1">
-                    Internship Start Date
+                    Year of Study <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. 3rd Year"
+                    value={newStudentForm.yearOfStudy}
+                    onChange={(e) => setNewStudentForm({ ...newStudentForm, yearOfStudy: e.target.value })}
+                    className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2.5 text-xs text-gray-900 focus:ring-2 focus:ring-brand-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-gray-700 uppercase mb-1">
+                    Course (Degree / Stream) <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. B.Tech in Computer Science"
+                    value={newStudentForm.academicCourse}
+                    onChange={(e) => setNewStudentForm({ ...newStudentForm, academicCourse: e.target.value })}
+                    className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2.5 text-xs text-gray-900 focus:ring-2 focus:ring-brand-500"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold text-gray-700 uppercase mb-1">
+                  Internship Title <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Full Stack Web Development Intern"
+                  value={newStudentForm.role}
+                  onChange={(e) => setNewStudentForm({ ...newStudentForm, role: e.target.value })}
+                  className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2.5 text-xs text-gray-900 focus:ring-2 focus:ring-brand-500"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11px] font-bold text-gray-700 uppercase mb-1">
+                    Internship Start Date <span className="text-red-500">*</span>
                   </label>
                   <input
                     type="date"
+                    required
                     value={newStudentForm.startDate}
                     onChange={(e) => setNewStudentForm({ ...newStudentForm, startDate: e.target.value })}
                     className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2.5 text-xs text-gray-900 focus:ring-2 focus:ring-brand-500 font-mono"
@@ -2794,10 +2898,11 @@ CREATE POLICY "Allow delete on admin_profiles" ON public.admin_profiles FOR DELE
 
                 <div>
                   <label className="block text-[11px] font-bold text-gray-700 uppercase mb-1">
-                    Internship End Date
+                    Internship End Date <span className="text-red-500">*</span>
                   </label>
                   <input
                     type="date"
+                    required
                     value={newStudentForm.endDate}
                     onChange={(e) => setNewStudentForm({ ...newStudentForm, endDate: e.target.value })}
                     className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2.5 text-xs text-gray-900 focus:ring-2 focus:ring-brand-500 font-mono"
@@ -2890,7 +2995,11 @@ CREATE POLICY "Allow delete on admin_profiles" ON public.admin_profiles FOR DELE
                       ...prev,
                       studentId: e.target.value,
                       courseId: st ? st.courseId : prev.courseId,
+                      enrollmentNumber: st?.enrollmentNumber || prev.enrollmentNumber,
                       collegeName: st?.collegeName || prev.collegeName,
+                      yearOfStudy: st?.yearOfStudy || prev.yearOfStudy,
+                      academicCourse: st?.academicCourse || prev.academicCourse,
+                      collegeRollNumber: st?.collegeRollNumber || prev.collegeRollNumber,
                       role: st?.role || (st ? (st.courseName.toLowerCase().includes('intern') ? st.courseName : `${st.courseName} Intern`) : prev.role),
                       startDate: st?.startDate || prev.startDate,
                       endDate: st?.endDate || prev.endDate,
@@ -2922,7 +3031,38 @@ CREATE POLICY "Allow delete on admin_profiles" ON public.admin_profiles FOR DELE
                 </select>
               </div>
 
-              {/* College & Role */}
+              {/* Registration No (Internship ID) & College Roll No */}
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11px] font-bold text-gray-700 uppercase mb-1">
+                    Registration No. (Internship ID)
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. HF-2026-001"
+                    value={issueCertForm.enrollmentNumber}
+                    onChange={(e) => setIssueCertForm({ ...issueCertForm, enrollmentNumber: e.target.value })}
+                    className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs font-mono"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-gray-700 uppercase mb-1">
+                    College Roll Number
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. 2306045"
+                    value={issueCertForm.collegeRollNumber}
+                    onChange={(e) => setIssueCertForm({ ...issueCertForm, collegeRollNumber: e.target.value })}
+                    className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs font-mono"
+                  />
+                </div>
+              </div>
+
+              {/* College & Internship Title */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-bold text-gray-700 uppercase mb-1">
@@ -2930,6 +3070,7 @@ CREATE POLICY "Allow delete on admin_profiles" ON public.admin_profiles FOR DELE
                   </label>
                   <input
                     type="text"
+                    required
                     placeholder="e.g. National Institute of Technology, Patna"
                     value={issueCertForm.collegeName}
                     onChange={(e) => setIssueCertForm({ ...issueCertForm, collegeName: e.target.value })}
@@ -2939,13 +3080,45 @@ CREATE POLICY "Allow delete on admin_profiles" ON public.admin_profiles FOR DELE
 
                 <div>
                   <label className="block text-[11px] font-bold text-gray-700 uppercase mb-1">
-                    Internship Role
+                    Internship Title
                   </label>
                   <input
                     type="text"
+                    required
                     placeholder="e.g. Full Stack Web Development Intern"
                     value={issueCertForm.role}
                     onChange={(e) => setIssueCertForm({ ...issueCertForm, role: e.target.value })}
+                    className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs"
+                  />
+                </div>
+              </div>
+
+              {/* Year of Study & Course */}
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11px] font-bold text-gray-700 uppercase mb-1">
+                    Year of Study
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. 3rd Year"
+                    value={issueCertForm.yearOfStudy}
+                    onChange={(e) => setIssueCertForm({ ...issueCertForm, yearOfStudy: e.target.value })}
+                    className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-gray-700 uppercase mb-1">
+                    Course (Degree / Stream)
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. B.Tech in Computer Science"
+                    value={issueCertForm.academicCourse}
+                    onChange={(e) => setIssueCertForm({ ...issueCertForm, academicCourse: e.target.value })}
                     className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs"
                   />
                 </div>
@@ -2959,6 +3132,7 @@ CREATE POLICY "Allow delete on admin_profiles" ON public.admin_profiles FOR DELE
                   </label>
                   <input
                     type="date"
+                    required
                     value={issueCertForm.startDate}
                     onChange={(e) => setIssueCertForm({ ...issueCertForm, startDate: e.target.value })}
                     className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs font-mono"
@@ -2971,6 +3145,7 @@ CREATE POLICY "Allow delete on admin_profiles" ON public.admin_profiles FOR DELE
                   </label>
                   <input
                     type="date"
+                    required
                     value={issueCertForm.endDate}
                     onChange={(e) => setIssueCertForm({ ...issueCertForm, endDate: e.target.value, completionDate: e.target.value })}
                     className="w-full bg-gray-50 border border-gray-300 rounded-xl px-3 py-2 text-xs font-mono"
@@ -3336,6 +3511,22 @@ CREATE POLICY "Allow delete on admin_profiles" ON public.admin_profiles FOR DELE
           </div>
         </div>
       )}
+
+      {/* ======================================================== */}
+      {/* MODAL: BULK CSV CERTIFICATE IMPORT & COMBINED PDF EXPORT */}
+      {/* ======================================================== */}
+      <BulkCertImportModal
+        isOpen={isBulkCsvOpen}
+        onClose={() => setIsBulkCsvOpen(false)}
+        courses={courses}
+        settings={settings}
+        onComplete={(generated) => {
+          refreshAllData();
+          notifySuccess(
+            `Bulk import complete! Generated ${generated.length} certificate${generated.length === 1 ? '' : 's'} and exported combined PDF.`
+          );
+        }}
+      />
 
     </div>
   );

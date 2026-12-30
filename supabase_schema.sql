@@ -29,6 +29,9 @@ CREATE TABLE IF NOT EXISTS public.students (
     course_id TEXT REFERENCES public.courses(id) ON DELETE SET NULL,
     course_name TEXT NOT NULL,
     college_name TEXT,
+    year_of_study TEXT,
+    academic_course TEXT,
+    college_roll_number TEXT,
     role TEXT,
     start_date DATE,
     end_date DATE,
@@ -49,6 +52,9 @@ CREATE TABLE IF NOT EXISTS public.certificates (
     course_id TEXT REFERENCES public.courses(id) ON DELETE CASCADE,
     course_name TEXT NOT NULL,
     college_name TEXT,
+    year_of_study TEXT,
+    academic_course TEXT,
+    college_roll_number TEXT,
     role TEXT,
     start_date DATE,
     end_date DATE,
@@ -152,11 +158,17 @@ ON public.admin_profiles FOR DELETE USING (true);
 -- formal letterhead certificate and internship dates release.
 -- ========================================================
 ALTER TABLE public.students ADD COLUMN IF NOT EXISTS college_name TEXT;
+ALTER TABLE public.students ADD COLUMN IF NOT EXISTS year_of_study TEXT;
+ALTER TABLE public.students ADD COLUMN IF NOT EXISTS academic_course TEXT;
+ALTER TABLE public.students ADD COLUMN IF NOT EXISTS college_roll_number TEXT;
 ALTER TABLE public.students ADD COLUMN IF NOT EXISTS role TEXT;
 ALTER TABLE public.students ADD COLUMN IF NOT EXISTS start_date DATE;
 ALTER TABLE public.students ADD COLUMN IF NOT EXISTS end_date DATE;
 
 ALTER TABLE public.certificates ADD COLUMN IF NOT EXISTS college_name TEXT;
+ALTER TABLE public.certificates ADD COLUMN IF NOT EXISTS year_of_study TEXT;
+ALTER TABLE public.certificates ADD COLUMN IF NOT EXISTS academic_course TEXT;
+ALTER TABLE public.certificates ADD COLUMN IF NOT EXISTS college_roll_number TEXT;
 ALTER TABLE public.certificates ADD COLUMN IF NOT EXISTS role TEXT;
 ALTER TABLE public.certificates ADD COLUMN IF NOT EXISTS start_date DATE;
 ALTER TABLE public.certificates ADD COLUMN IF NOT EXISTS end_date DATE;

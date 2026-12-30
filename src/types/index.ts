@@ -10,7 +10,10 @@ export interface Student {
   courseId: string;
   courseName: string;
   collegeName?: string;
-  role?: string;
+  yearOfStudy?: string; // e.g. "3rd Year"
+  academicCourse?: string; // e.g. "B.Tech in Computer Science"
+  collegeRollNumber?: string; // e.g. "22CS045"
+  role?: string; // Internship Title, e.g. "Full Stack Web Development Intern"
   startDate?: string;
   endDate?: string;
   batch: string; // e.g. "Batch 2026-A"
@@ -39,7 +42,10 @@ export interface Certificate {
   courseId: string;
   courseName: string;
   collegeName?: string;
-  role?: string;
+  yearOfStudy?: string; // e.g. "3rd Year"
+  academicCourse?: string; // e.g. "B.Tech in Computer Science"
+  collegeRollNumber?: string; // e.g. "22CS045"
+  role?: string; // Internship Title, e.g. "Full Stack Web Development Intern"
   startDate?: string;
   endDate?: string;
   issueDate: string; // YYYY-MM-DD

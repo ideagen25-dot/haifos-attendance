@@ -79,6 +79,9 @@ const DEFAULT_STUDENTS: Student[] = [
     courseId: 'course-2',
     courseName: 'Full Stack Web Development & Cloud Systems',
     collegeName: 'National Institute of Technology, Patna',
+    yearOfStudy: '3rd Year',
+    academicCourse: 'B.Tech in Computer Science & Engineering',
+    collegeRollNumber: '2306045',
     role: 'Full Stack Web Development Intern',
     startDate: '2026-01-15',
     endDate: '2026-03-18',
@@ -98,6 +101,9 @@ const DEFAULT_STUDENTS: Student[] = [
     courseId: 'course-1',
     courseName: 'Digital Literacy & Emerging AI Technologies',
     collegeName: 'Indian Institute of Technology, Patna',
+    yearOfStudy: '2nd Year',
+    academicCourse: 'B.Tech in Artificial Intelligence & Data Science',
+    collegeRollNumber: '2401AI18',
     role: 'AI & Digital Systems Intern',
     startDate: '2026-01-15',
     endDate: '2026-03-12',
@@ -117,6 +123,9 @@ const DEFAULT_STUDENTS: Student[] = [
     courseId: 'course-3',
     courseName: 'Python for Data Science & Rural Analytics',
     collegeName: 'Birla Institute of Technology, Mesra',
+    yearOfStudy: '4th Year',
+    academicCourse: 'B.Tech in Information Technology',
+    collegeRollNumber: 'BTECH/10214/22',
     role: 'Data Science & Rural Analytics Intern',
     startDate: '2026-02-01',
     endDate: '2026-04-01',
@@ -136,6 +145,9 @@ const DEFAULT_STUDENTS: Student[] = [
     courseId: 'course-1',
     courseName: 'Digital Literacy & Emerging AI Technologies',
     collegeName: 'Delhi Technological University',
+    yearOfStudy: '2nd Year',
+    academicCourse: 'B.Tech in Software Engineering',
+    collegeRollNumber: '2K24/SE/092',
     role: 'Emerging Technologies Intern',
     startDate: '2026-02-05',
     endDate: '2026-04-05',
@@ -157,6 +169,9 @@ const DEFAULT_CERTIFICATES: Certificate[] = [
     courseId: 'course-2',
     courseName: 'Full Stack Web Development & Cloud Systems',
     collegeName: 'National Institute of Technology, Patna',
+    yearOfStudy: '3rd Year',
+    academicCourse: 'B.Tech in Computer Science & Engineering',
+    collegeRollNumber: '2306045',
     role: 'Full Stack Web Development Intern',
     startDate: '2026-01-15',
     endDate: '2026-03-18',
@@ -181,6 +196,9 @@ const DEFAULT_CERTIFICATES: Certificate[] = [
     courseId: 'course-1',
     courseName: 'Digital Literacy & Emerging AI Technologies',
     collegeName: 'Indian Institute of Technology, Patna',
+    yearOfStudy: '2nd Year',
+    academicCourse: 'B.Tech in Artificial Intelligence & Data Science',
+    collegeRollNumber: '2401AI18',
     role: 'AI & Digital Systems Intern',
     startDate: '2026-01-15',
     endDate: '2026-03-12',
@@ -851,6 +869,9 @@ class StorageService {
           courseId: cs.course_id,
           courseName: cs.course_name,
           collegeName: cs.college_name || undefined,
+          yearOfStudy: cs.year_of_study || undefined,
+          academicCourse: cs.academic_course || undefined,
+          collegeRollNumber: cs.college_roll_number || undefined,
           role: cs.role || undefined,
           startDate: cs.start_date || undefined,
           endDate: cs.end_date || undefined,
@@ -875,6 +896,9 @@ class StorageService {
           courseId: cc.course_id,
           courseName: cc.course_name,
           collegeName: cc.college_name || undefined,
+          yearOfStudy: cc.year_of_study || undefined,
+          academicCourse: cc.academic_course || undefined,
+          collegeRollNumber: cc.college_roll_number || undefined,
           role: cc.role || undefined,
           startDate: cc.start_date || undefined,
           endDate: cc.end_date || undefined,
@@ -945,6 +969,9 @@ class StorageService {
         course_id: s.courseId,
         course_name: s.courseName,
         college_name: s.collegeName || null,
+        year_of_study: s.yearOfStudy || null,
+        academic_course: s.academicCourse || null,
+        college_roll_number: s.collegeRollNumber || null,
         role: s.role || null,
         start_date: s.startDate || null,
         end_date: s.endDate || null,
@@ -965,6 +992,9 @@ class StorageService {
         course_id: c.courseId,
         course_name: c.courseName,
         college_name: c.collegeName || null,
+        year_of_study: c.yearOfStudy || null,
+        academic_course: c.academicCourse || null,
+        college_roll_number: c.collegeRollNumber || null,
         role: c.role || null,
         start_date: c.startDate || null,
         end_date: c.endDate || null,
@@ -1116,6 +1146,9 @@ class StorageService {
         course_id: newStudent.courseId,
         course_name: newStudent.courseName,
         college_name: newStudent.collegeName || null,
+        year_of_study: newStudent.yearOfStudy || null,
+        academic_course: newStudent.academicCourse || null,
+        college_roll_number: newStudent.collegeRollNumber || null,
         role: newStudent.role || null,
         start_date: newStudent.startDate || null,
         end_date: newStudent.endDate || null,
@@ -1152,6 +1185,9 @@ class StorageService {
         email: updated.email,
         phone: updated.phone,
         college_name: updated.collegeName || null,
+        year_of_study: updated.yearOfStudy || null,
+        academic_course: updated.academicCourse || null,
+        college_roll_number: updated.collegeRollNumber || null,
         role: updated.role || null,
         start_date: updated.startDate || null,
         end_date: updated.endDate || null,
@@ -1199,7 +1235,11 @@ class StorageService {
   issueCertificate(params: {
     studentId: string;
     courseId: string;
+    enrollmentNumber?: string; // Registration Number (Internship ID)
     collegeName?: string;
+    yearOfStudy?: string;
+    academicCourse?: string;
+    collegeRollNumber?: string;
     role?: string;
     startDate?: string;
     endDate?: string;
@@ -1218,18 +1258,22 @@ class StorageService {
     const certId = params.customCertId || this.generateCertificateId(course.code);
     const today = new Date().toISOString().split('T')[0];
 
-    const payload = `${certId}|${student.enrollmentNumber}|${student.fullName}|${course.title}|${params.issueDate || today}`;
+    const enrollmentNumber = params.enrollmentNumber || student.enrollmentNumber;
+    const payload = `${certId}|${enrollmentNumber}|${student.fullName}|${course.title}|${params.issueDate || today}`;
     const mockHash = 'sha256-' + btoa(payload).replace(/[^a-zA-Z0-9]/g, '').slice(0, 24).toLowerCase();
 
-    const collegeName = params.collegeName || student.collegeName || 'Indian Institute of Technology';
+    const collegeName = params.collegeName ?? student.collegeName;
+    const yearOfStudy = params.yearOfStudy ?? student.yearOfStudy;
+    const academicCourse = params.academicCourse ?? student.academicCourse;
+    const collegeRollNumber = params.collegeRollNumber ?? student.collegeRollNumber;
     const role = params.role || student.role || (course.title.toLowerCase().includes('intern') ? course.title : `${course.title} Intern`);
-    const startDate = params.startDate || student.startDate;
+    const startDate = params.startDate ?? student.startDate;
     const endDate = params.endDate || student.endDate || params.completionDate || today;
 
     const newCertificate: Certificate = {
       id: certId,
       studentId: student.id,
-      enrollmentNumber: student.enrollmentNumber,
+      enrollmentNumber,
       studentName: student.fullName,
       lastName: student.lastName,
       dateOfBirth: student.dateOfBirth,
@@ -1237,6 +1281,9 @@ class StorageService {
       courseId: course.id,
       courseName: course.title,
       collegeName,
+      yearOfStudy,
+      academicCourse,
+      collegeRollNumber,
       role,
       startDate,
       endDate,
@@ -1273,6 +1320,9 @@ class StorageService {
         course_id: newCertificate.courseId,
         course_name: newCertificate.courseName,
         college_name: newCertificate.collegeName || null,
+        year_of_study: newCertificate.yearOfStudy || null,
+        academic_course: newCertificate.academicCourse || null,
+        college_roll_number: newCertificate.collegeRollNumber || null,
         role: newCertificate.role || null,
         start_date: newCertificate.startDate || null,
         end_date: newCertificate.endDate || null,
@@ -1350,6 +1400,9 @@ class StorageService {
             courseId: cc.course_id,
             courseName: cc.course_name,
             collegeName: cc.college_name || undefined,
+            yearOfStudy: cc.year_of_study || undefined,
+            academicCourse: cc.academic_course || undefined,
+            collegeRollNumber: cc.college_roll_number || undefined,
             role: cc.role || undefined,
             startDate: cc.start_date || undefined,
             endDate: cc.end_date || undefined,
@@ -1401,6 +1454,9 @@ class StorageService {
               courseId: cs.course_id,
               courseName: cs.course_name,
               collegeName: cs.college_name || undefined,
+              yearOfStudy: cs.year_of_study || undefined,
+              academicCourse: cs.academic_course || undefined,
+              collegeRollNumber: cs.college_roll_number || undefined,
               role: cs.role || undefined,
               startDate: cs.start_date || undefined,
               endDate: cs.end_date || undefined,
@@ -1419,7 +1475,11 @@ class StorageService {
         const generatedCert = this.issueCertificate({
           studentId: student.id,
           courseId: student.courseId,
+          enrollmentNumber: student.enrollmentNumber,
           collegeName: student.collegeName,
+          yearOfStudy: student.yearOfStudy,
+          academicCourse: student.academicCourse,
+          collegeRollNumber: student.collegeRollNumber,
           role: student.role,
           startDate: student.startDate,
           endDate: student.endDate,

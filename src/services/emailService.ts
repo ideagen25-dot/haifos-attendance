@@ -33,12 +33,16 @@ Congratulations! We are delighted to inform you that your official Certificate o
 --------------------------------------------------
 CREDENTIAL DETAILS
 --------------------------------------------------
-Student Name:     ${certificate.studentName}
-Enrollment ID:    ${certificate.enrollmentNumber}
-Certificate ID:   ${certificate.id}
-Program/Course:   ${certificate.courseName}
-Performance:      ${certificate.grade}
-Issue Date:       ${certificate.issueDate}
+Student Name:                  ${certificate.studentName}
+College / Institution:         ${certificate.collegeName || 'N/A'}
+Year of Study & Course:        ${[certificate.yearOfStudy, certificate.academicCourse].filter(Boolean).join(', ') || 'N/A'}
+College Roll Number:           ${certificate.collegeRollNumber || 'N/A'}
+Registration No. (Intern ID):  ${certificate.enrollmentNumber}
+Internship Title:              ${certificate.role || certificate.courseName}
+Duration:                      ${certificate.startDate || 'N/A'} to ${certificate.endDate || certificate.completionDate}
+Certificate ID:                ${certificate.id}
+Performance:                   ${certificate.grade}
+Issue Date:                    ${certificate.issueDate}
 
 --------------------------------------------------
 VIEW & DOWNLOAD YOUR CERTIFICATE
@@ -109,8 +113,28 @@ export function generateCertificateEmailHtml(
           <span class="cert-value" style="color: #1a5487;">${certificate.id}</span>
         </div>
         <div class="cert-row">
-          <span class="cert-label">Enrollment ID:</span>
+          <span class="cert-label">Registration No. (Internship ID):</span>
           <span class="cert-value">${certificate.enrollmentNumber}</span>
+        </div>
+        ${certificate.collegeName ? `<div class="cert-row">
+          <span class="cert-label">College / Institution:</span>
+          <span class="cert-value">${certificate.collegeName}</span>
+        </div>` : ''}
+        ${(certificate.yearOfStudy || certificate.academicCourse) ? `<div class="cert-row">
+          <span class="cert-label">Year &amp; Course:</span>
+          <span class="cert-value">${[certificate.yearOfStudy, certificate.academicCourse].filter(Boolean).join(', ')}</span>
+        </div>` : ''}
+        ${certificate.collegeRollNumber ? `<div class="cert-row">
+          <span class="cert-label">College Roll Number:</span>
+          <span class="cert-value">${certificate.collegeRollNumber}</span>
+        </div>` : ''}
+        <div class="cert-row">
+          <span class="cert-label">Internship Title:</span>
+          <span class="cert-value">${certificate.role || certificate.courseName}</span>
+        </div>
+        <div class="cert-row">
+          <span class="cert-label">Duration:</span>
+          <span class="cert-value">${certificate.startDate || 'N/A'} to ${certificate.endDate || certificate.completionDate}</span>
         </div>
         <div class="cert-row">
           <span class="cert-label">Performance:</span>

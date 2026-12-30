@@ -259,7 +259,7 @@ export const VerificationPage: React.FC<VerificationPageProps> = ({ settings }) 
 
               <div className="text-center sm:text-right text-xs text-gray-600 font-mono border-t sm:border-t-0 sm:border-l border-brand-200 pt-3 sm:pt-0 sm:pl-6">
                 <div>Registry ID: <strong>{verifiedCert.id}</strong></div>
-                <div className="text-[11px] text-gray-500 mt-0.5">Enrollment: {verifiedCert.enrollmentNumber}</div>
+                <div className="text-[11px] text-gray-500 mt-0.5">Reg/Intern ID: {verifiedCert.enrollmentNumber}</div>
                 <div className="text-[10px] text-brand-700 mt-1 font-bold">Zero-Storage Live Re-generation</div>
               </div>
 
